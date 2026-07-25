@@ -18,6 +18,7 @@ except ImportError:
     SHAP_AVAILABLE = False
 
 from config import CLASSIFIER_FEATURES
+from llm_explainer import explain_alert
 
 FEATURES = CLASSIFIER_FEATURES
 
@@ -116,6 +117,7 @@ def build_explanations(classified_df: pd.DataFrame, clf) -> pd.DataFrame:
 
     explanations, factor_lists, actions = [], [], []
     rule_evidence, model_evidence = [], []
+    narrative_explanations = []
     for i, (_, row) in enumerate(alerts.iterrows()):
         score_breakdown = (
             f"Risk {row['risk_score']:.2f} = "
@@ -149,10 +151,26 @@ def build_explanations(classified_df: pd.DataFrame, clf) -> pd.DataFrame:
             f"Rules: {compact_rules}. Model: {compact_model}. "
             f"Action: {compact_action}"
         )
+        # Generate LLM narrative explanation
+        alert_dict = {
+            "predicted_type": pred,
+            "predicted_type_confidence": conf,
+            "risk_score": row["risk_score"],
+            "rule_flags": rule_flags,
+            "model_factors": model_factors,
+            "entity_type": row.get("entity_type", "unknown"),
+            "entity_id": row.get("entity_id", "unknown"),
+            "entity_history_length": row.get("entity_history_length", 0),
+            "explanation": explanations[-1],
+        }
+        llm_result = explain_alert(alert_dict, include_technical=False)
+        narrative = llm_result.get("narrative", "")
+        narrative_explanations.append(narrative)
 
     df.loc[alerts.index, "contributing_factors"] = pd.Series(factor_lists, index=alerts.index)
     df.loc[alerts.index, "rule_evidence"] = pd.Series(rule_evidence, index=alerts.index)
     df.loc[alerts.index, "model_evidence"] = pd.Series(model_evidence, index=alerts.index)
     df.loc[alerts.index, "explanation"] = pd.Series(explanations, index=alerts.index)
+    df.loc[alerts.index, "narrative_explanation"] = pd.Series(narrative_explanations, index=alerts.index)
     df.loc[alerts.index, "recommended_action"] = pd.Series(actions, index=alerts.index)
     return df

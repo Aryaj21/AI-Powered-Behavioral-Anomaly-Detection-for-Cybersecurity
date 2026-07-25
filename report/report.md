@@ -66,9 +66,9 @@ Event Bus / HTTP â†’ online_scorer.py (loads models.joblib + SQLiteStateStore) â
 | False Positives / 1,000 Events | 0.0 | Standardized SOC workload false positive metric. |
 | Analyst Alerts per Day | 2.18 | Expected daily alert queue volume for SOC analysts. |
 | PR-AUC (Test Risk Ranking) | 0.9017 | Area under Precision-Recall curve across all thresholds. |
-| ROC-AUC (Test Risk Ranking) | 0.9839 | Area under ROC curve across all thresholds. |
+| ROC-AUC (Test Risk Ranking) | 0.9838 | Area under ROC curve across all thresholds. |
 | Balanced Accuracy @ Budget | 0.5527 | Average of True Positive Rate and True Negative Rate. |
-| Calibrated Deployment Threshold | 0.5675311623603545 | Risk cutoff calibrated on training split. |
+| Calibrated Deployment Threshold | 0.5677829633071595 | Risk cutoff calibrated on training split. |
 | Cold-Start False-Positive Rate | 0.0 | False positive rate on normal events for entities with history < 5. |
 | Drift Recovery Time (Hours) | 0.0 | Mean time for legitimate behavior shift to re-absorb into baseline. |
 | Incident Recall @ Budget | 0.1449 | Recall evaluated at deduplicated attack incident level (15-min burst window). |
@@ -81,9 +81,9 @@ Event Bus / HTTP â†’ online_scorer.py (loads models.joblib + SQLiteStateStore) â
 
 | Detector Model | Precision | Recall | FPR | PR-AUC | ROC-AUC |
 |---|---:|---:|---:|---:|---:|
-| Isolation Forest Only | 1.0 | 0.1136 | 0.0 | 0.8963 | 0.9814 |
+| Isolation Forest Only | 1.0 | 0.1136 | 0.0 | 0.8958 | 0.9813 |
 | Behavioural Rules Only | 1.0 | 0.1136 | 0.0 | 0.7923 | 0.9081 |
-| **Full Ensemble (IF + OCSVM + Seq + Rules)** | *1.0* | *0.1136* | *0.0* | *0.9017* | *0.9839* |
+| **Full Ensemble (IF + OCSVM + Seq + Rules)** | *1.0* | *0.1136* | *0.0* | *0.9017* | *0.9838* |
 
 ---
 
@@ -106,6 +106,19 @@ Event Bus / HTTP â†’ online_scorer.py (loads models.joblib + SQLiteStateStore) â
 | **Streaming Ingestion** | In-process simulation & SQLite single-worker state store. | Deploy stateful stream processing engine (e.g. Apache Flink, Kafka Streams, Redis state store). |
 | **Rule Thresholds** | Static heuristic rule cutoffs (e.g. geo-velocity > 900 km/h). | Dynamic quantiles fit on historical population telemetry per entity segment. |
 | **Sequence Model** | Lightweight PyTorch GRU autoencoder on command strings. | Scale to transformer-based sequence model pre-trained on multi-event audit log streams. |
+
+---
+
+## 7. SOC Production Deployment Checklist
+
+- [x] Causal feature computation without future/test leakage.
+- [x] Separation of pure detector scoring from analyst queue policy.
+- [x] Model persistence (`models.joblib`) for offline training and online serving.
+- [x] Calibrated deployment threshold set on training split.
+- [ ] Connect ingestion pipeline to Kafka/Kinesis log stream.
+- [ ] Deploy distributed state store (Redis/DynamoDB) for per-entity rolling window features.
+- [ ] Integrate SOC ticketing API (ServiceNow/Jira) for alert dispatch and feedback capture.
+- [ ] Implement automated retraining pipeline triggered by concept drift thresholds.
 
 ---
 

@@ -63,7 +63,7 @@ def main():
         "isolation_forest_score", "baseline_score", "sequence_score", "rule_score",
         "predicted_type", "predicted_type_confidence", "contributing_factors",
         "rule_evidence", "model_evidence",
-        "explanation", "recommended_action", "is_cold_start", "baseline_confidence",
+        "explanation", "narrative_explanation", "recommended_action", "is_cold_start", "baseline_confidence",
         "label", "anomaly_type", "split",
     ]
     alert_records = alerts[alert_cols].to_dict(orient="records")

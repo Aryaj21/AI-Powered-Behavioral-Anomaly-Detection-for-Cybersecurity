@@ -19,6 +19,8 @@ from detect import rule_score_row
 from features import build_features
 from baseline import score_baseline
 from sequence_model import score_sequences
+from stream_migrator import OnlineMigrator
+from llm_explainer import explain_alert
 
 
 class SQLiteStateStore:
@@ -56,10 +58,11 @@ class SQLiteStateStore:
 
 
 class OnlineScorer:
-    def __init__(self, store=None, model_path=None):
+    def __init__(self, store=None, model_path=None, migrator=None):
         self.store = store or SQLiteStateStore()
         self.model_path = model_path or os.path.join(OUT_DIR, "models.joblib")
         self.models = None
+        self.migrator = migrator or OnlineMigrator()
         if os.path.exists(self.model_path):
             try:
                 self.models = joblib.load(self.model_path)
@@ -108,13 +111,43 @@ class OnlineScorer:
             threshold = 0.55
             scoring_mode = "heuristic_fallback"
 
+        migrator_score = self.migrator.consume(
+            row,
+            len(history),
+            risk,
+            rule_score,
+            threshold,
+            bool(risk >= threshold),
+        )
+        migrator_score = float(np.clip(migrator_score, 0.0, 1.0))
+        adaptive_risk = float(np.clip((risk + migrator_score) / 2.0, 0.0, 1.0))
+        
+        # Generate LLM narrative explanation if this looks like an alert
+        llm_narrative = ""
+        if adaptive_risk >= threshold:
+            alert_dict = {
+                "predicted_type": "potential_anomaly",
+                "predicted_type_confidence": min(adaptive_risk, 1.0),
+                "risk_score": adaptive_risk,
+                "rule_flags": flags,
+                "model_factors": [],
+                "entity_type": current.get("entity_type", "unknown"),
+                "entity_id": current.get("entity_id", "unknown"),
+                "entity_history_length": len(history),
+                "explanation": "",
+            }
+            llm_result = explain_alert(alert_dict, include_technical=False)
+            llm_narrative = llm_result.get("narrative", "")
+        
         self.store.append(current)  # update state only after scoring: strictly causal, no leakage
         return {
             "session_id": current["session_id"], "entity_id": current["entity_id"],
-            "timestamp": current["timestamp"], "risk_score": round(risk, 4),
-            "is_alert": bool(risk >= threshold), "model_is_alert": bool(risk >= threshold),
+            "timestamp": current["timestamp"], "risk_score": round(adaptive_risk, 4),
+            "is_alert": bool(adaptive_risk >= threshold), "model_is_alert": bool(adaptive_risk >= threshold),
             "rule_score": rule_score, "contributing_factors": flags,
             "entity_history_length": len(history), "is_cold_start": int(len(history) < 5),
             "calibrated_threshold": round(threshold, 4), "scoring_mode": scoring_mode,
+            "migrator_score": round(migrator_score, 4), "migration_status": self.migrator.status,
+            "narrative_explanation": llm_narrative,
         }
 

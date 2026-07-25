@@ -1,3 +1,7 @@
 # Optional: enables the GRU sequence autoencoder. The pipeline falls back to
 # rolling behavioural/rule scores when PyTorch is unavailable.
 torch>=2.0
+
+# Optional: Local LLM for human-readable alert explanations.
+# Pure Python, no external services required; degrades gracefully if unavailable.
+gpt4all>=2.8.0

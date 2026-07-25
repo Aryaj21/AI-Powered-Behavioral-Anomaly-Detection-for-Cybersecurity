@@ -14,6 +14,8 @@ from generate_data import build_dataset  # noqa: E402
 from features import build_features  # noqa: E402
 from detect import run_detection  # noqa: E402
 from online_scorer import OnlineScorer, SQLiteStateStore  # noqa: E402
+from stream_migrator import OnlineMigrator  # noqa: E402
+from llm_explainer import explain_alert  # noqa: E402
 
 
 class PipelineSmokeTests(unittest.TestCase):
@@ -72,6 +74,61 @@ class PipelineSmokeTests(unittest.TestCase):
             result = scorer.score(event)
             self.assertIn("risk_score", result)
             self.assertEqual(result["scoring_mode"], "trained_ensemble")
+
+    def test_online_migrator_exposes_adaptive_output(self):
+        event = self.raw.iloc[0].to_dict()
+        event.pop("label", None)
+        event.pop("anomaly_type", None)
+        with tempfile.TemporaryDirectory() as tmp:
+            state_path = os.path.join(tmp, "state.sqlite")
+            migrator_path = os.path.join(tmp, "migrator.joblib")
+            scorer = OnlineScorer(
+                SQLiteStateStore(state_path),
+                migrator=OnlineMigrator(migrator_path, max_history=8),
+            )
+            result = scorer.score(event)
+            self.assertIn("migrator_score", result)
+            self.assertIn("migration_status", result)
+            self.assertIn(result["migration_status"], {"idle", "ready", "warmup"})
+
+    def test_llm_explainer_generates_narratives(self):
+        """Test that narrative explanations can be generated without errors."""
+        alert_data = {
+            "predicted_type": "credential_stuffing",
+            "predicted_type_confidence": 0.97,
+            "risk_score": 0.75,
+            "rule_flags": [
+                "10 distinct accounts from one source IP in 10 min",
+                "authentication failed",
+            ],
+            "model_factors": ["failed_auth_1h", "distinct_entities_per_ip_10min"],
+            "entity_type": "service_account",
+            "entity_id": "sa_payment_api",
+            "entity_history_length": 42,
+            "explanation": "Risk 0.75 = IF(0.93) + Baseline(1.0) + Sequence(0.0) + Rules(3.0).",
+        }
+        result = explain_alert(alert_data, include_technical=False)
+        self.assertIn("llm_status", result)
+        # llm_status can be 'generated' (LLM available), 'fallback' (LLM unavailable), or 'skipped'
+        self.assertIn(result["llm_status"], {"generated", "fallback", "skipped"})
+        # Check that narrative was generated (either by LLM or fallback)
+        if result["llm_status"] in {"generated", "fallback"}:
+            self.assertIn("narrative", result)
+            self.assertIsInstance(result["narrative"], str)
+            self.assertGreater(len(result["narrative"]), 0)
+
+    def test_online_scorer_includes_narrative_in_alerts(self):
+        """Test that high-risk events get narrative explanations."""
+        event = self.raw.iloc[0].to_dict()
+        event.pop("label", None)
+        event.pop("anomaly_type", None)
+        with tempfile.TemporaryDirectory() as tmp:
+            state_path = os.path.join(tmp, "state.sqlite")
+            scorer = OnlineScorer(SQLiteStateStore(state_path))
+            result = scorer.score(event)
+            self.assertIn("narrative_explanation", result)
+            # narrative_explanation may be empty if gpt4all is not available
+            self.assertIsInstance(result["narrative_explanation"], str)
 
     def test_eval_metrics_structure(self):
         from eval import compute_metrics
