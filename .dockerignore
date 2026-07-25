@@ -1,0 +1,10 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+outputs
+data/*.csv
+data/entities_meta.json
+.pytest_cache
+.mypy_cache

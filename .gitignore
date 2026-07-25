@@ -1,0 +1,25 @@
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+
+# Generated data and run artifacts; regenerate with the documented commands.
+data/*.csv
+data/entities_meta.json
+outputs/*
+!outputs/.gitkeep
+!outputs/dashboard/
+outputs/dashboard/*
+!outputs/dashboard/.gitkeep
+# Keep dashboard/index.html as a zero-install demo fallback.
+
+# Local/editor/OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
