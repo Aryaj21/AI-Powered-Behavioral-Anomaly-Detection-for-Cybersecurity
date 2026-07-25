@@ -1,0 +1,48 @@
+version: v2
+theme:
+    colors:
+        accent1: '#4F81BD'
+        accent2: '#C0504D'
+        accent3: '#9BBB59'
+        accent4: '#8064A2'
+        accent5: '#4BACC6'
+        accent6: '#F79646'
+        dk1: '#000000'
+        dk2: '#1F497D'
+        folHlink: '#800080'
+        hlink: '#0000FF'
+        lt1: '#FFFFFF'
+        lt2: '#EEECE1'
+    textStyles:
+        text1:
+            bold: true
+            color: '#898989'
+            fontFamily: TradeGothic, ＭＳ Ｐゴシック
+            fontSize: 12
+            italic: false
+            letterSpacing: 0
+            lineHeight: 1
+        text2:
+            bold: false
+            color: '#BFBFBF'
+            fontFamily: TradeGothic, Calibri
+            fontSize: 12
+            italic: false
+            letterSpacing: 0
+            lineHeight: 1
+            marginTop: 0
+        text3:
+            bold: true
+            fontFamily: Times New Roman, ＭＳ Ｐゴシック
+            fontSize: 36
+size:
+    - 960
+    - 540
+pages:
+    - pages/page-1.page
+    - pages/page-2.page
+    - pages/page-3.page
+    - pages/page-4.page
+    - pages/page-5.page
+    - pages/page-6.page
+    - pages/page-7.page

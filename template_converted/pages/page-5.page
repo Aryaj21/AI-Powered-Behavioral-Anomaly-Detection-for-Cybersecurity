@@ -1,0 +1,58 @@
+elements:
+    - bounds:
+        - 55.2
+        - -0.1
+        - 849.6
+        - 82.8
+      content:
+        align:
+            - left
+            - middle
+        style: $text3
+        text: '<p style="text-align: center;">FEASIBILITY AND VIABILITY</p>'
+        wrap: true
+      elementId: Title 1
+      elementType: text
+    - bounds:
+        - 55.2
+        - 203.1
+        - 724.6
+        - 101.9
+      content:
+        align:
+            - justify
+            - top
+        fontSize: 28
+        lineHeight: 1
+        text: '<ul><li style="text-align: justify; line-height: 1; letter-spacing: 0px; margin-left: 27px; margin-right: 0px;"><span style="font-family: Arial; letter-spacing: 0px;">Analysis of the feasibility of the idea</span></li><li style="text-align: justify; line-height: 1; margin-left: 27px; margin-right: 0px;"><span style="font-family: Arial;">Potential challenges and risks</span></li><li style="text-align: justify; line-height: 1; letter-spacing: 0px; margin-left: 27px; margin-right: 0px;"><span style="font-family: Arial, ＭＳ Ｐゴシック; letter-spacing: 0px;">Strategies for overcoming these challenges</span></li></ul>'
+        wrap: true
+      elementId: TextBox 8
+      elementType: text
+    - bounds:
+        - 695.2
+        - 504.1
+        - 209.6
+        - 21.6
+      content:
+        align:
+            - right
+            - middle
+        style: $text1
+        text: '<p style="text-align: right; line-height: 1; letter-spacing: 0px; margin-left: 0px; margin-right: 0px;">5</p>'
+        wrap: true
+      elementId: Slide Number Placeholder 5
+      elementType: text
+    - bounds:
+        - 373.2
+        - 504.1
+        - 237.9
+        - 21.6
+      content:
+        align:
+            - center
+            - middle
+        style: $text2
+        text: '<p style="text-align: center; line-height: 1; letter-spacing: 0px; margin-top: 0px; margin-left: 0px; margin-right: 0px;">@SIH Idea submission- Template</p>'
+      elementId: Footer Placeholder 6
+      elementType: text
+pageType: content

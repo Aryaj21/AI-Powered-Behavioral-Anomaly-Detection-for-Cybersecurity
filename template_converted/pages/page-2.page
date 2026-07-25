@@ -1,0 +1,67 @@
+elements:
+    - bounds:
+        - 335.2
+        - 504.1
+        - 289.6
+        - 21.6
+      content:
+        align:
+            - left
+            - middle
+        color: '#BFBFBF'
+        fontFamily: TradeGothic, Calibri
+        fontSize: 12
+        marginTop: 0
+        text: '<p style="text-align: center; margin-top: 0px;">@SIH Idea submission- Template</p>'
+      elementId: Footer Placeholder 3
+      elementType: text
+    - bounds:
+        - 695.2
+        - 504.1
+        - 209.6
+        - 21.6
+      content:
+        align:
+            - left
+            - middle
+        color: '#898989'
+        fontFamily: TradeGothic
+        fontSize: 12
+        text: '<p style="text-align: right;">2</p>'
+        wrap: true
+      elementId: Slide Number Placeholder 4
+      elementType: text
+    - bounds:
+        - 118.6
+        - -25.2
+        - 657.6
+        - 130.8
+      content:
+        align:
+            - left
+            - top
+        bold: true
+        color: '#BFBFBF'
+        fontFamily: Times New Roman
+        fontSize: 32
+        text: '<p style="text-align: center; line-height: 50.4px; margin-left: 0px;"><span style="color: #BFBFBF; font-size: 1px; font-family: Times New Roman;"><strong> </strong></span></p><p style="text-align: center; margin-left: 0px;">TITLE PAGE</p>'
+        wrap: true
+      elementId: Subtitle 3
+      elementType: text
+    - bounds:
+        - 38.5
+        - 98.4
+        - 452.1
+        - 361.8
+      content:
+        align:
+            - justify
+            - top
+        bold: true
+        fontFamily: Arial
+        fontSize: 24
+        text: '<p><span style="font-size: 1px;"> </span></p><ul><li style="text-align: justify; line-height: 2; margin-left: 22.5px;">Problem Statement ID –</li><li style="text-align: justify; line-height: 2; margin-left: 22.5px;">Problem Statement Title-</li><li style="text-align: justify; line-height: 2; margin-left: 22.5px;">Theme-</li><li style="text-align: justify; line-height: 2; margin-left: 22.5px;">PS Category- Software/Hardware</li><li style="text-align: justify; line-height: 2; margin-left: 22.5px;">Student Name (Registered on portal)</li><li style="text-align: justify; line-height: 2; margin-left: 22.5px;">Student ID</li></ul>'
+        wrap: true
+      elementId: TextBox 6
+      elementType: text
+pageType: content

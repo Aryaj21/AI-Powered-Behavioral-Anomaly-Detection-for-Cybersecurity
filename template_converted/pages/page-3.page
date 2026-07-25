@@ -1,0 +1,60 @@
+elements:
+    - bounds:
+        - 21.6
+        - 3.6
+        - 849.6
+        - 82.8
+      content:
+        align:
+            - left
+            - middle
+        style: $text3
+        text: '<p style="text-align: center;">IDEA TITLE</p>'
+        wrap: true
+      elementId: Title 1
+      elementType: text
+    - bounds:
+        - 7.2
+        - 166.2
+        - 945.6
+        - 189.1
+      content:
+        fontFamily: Arial
+        text: '<p><span style="font-size: 32px;"><u><strong>Proposed Solution (Describe your Idea/Solution/Prototype)</strong></u></span></p><ul><li style="line-height: 30px; margin-left: 27px;"><span style="color: $dk2; font-size: 1px; font-family: Arial;"><u> </u></span></li><li style="line-height: 30px; margin-left: 27px;"><span style="color: $dk2; font-size: 1px; font-family: Arial;"><u> </u></span></li><li style="text-align: justify; margin-left: 27px;"><span style="font-size: 28px;">Detailed explanation of the proposed solution</span></li><li style="text-align: justify; margin-left: 27px;"><span style="font-size: 28px;"> How it addresses the problem</span></li><li style="text-align: justify; margin-left: 27px;"><span style="font-size: 28px;">Innovation and uniqueness of the solution </span></li></ul>'
+        wrap: true
+      elementId: TextBox 8
+      elementType: text
+    - bounds:
+        - 695.2
+        - 504.1
+        - 209.6
+        - 21.6
+      content:
+        align:
+            - left
+            - middle
+        bold: true
+        color: $lt1
+        fontFamily: TradeGothic
+        fontSize: 12
+        text: '<p style="text-align: right;">3</p>'
+        wrap: true
+      elementId: Slide Number Placeholder 5
+      elementType: text
+    - bounds:
+        - 373.2
+        - 504.1
+        - 237.9
+        - 21.6
+      content:
+        align:
+            - left
+            - middle
+        color: $lt1
+        fontFamily: TradeGothic, Calibri
+        fontSize: 12
+        marginTop: 0
+        text: '<p style="text-align: center; margin-top: 0px;">@SIH Idea submission- Template</p>'
+      elementId: Footer Placeholder 6
+      elementType: text
+pageType: content

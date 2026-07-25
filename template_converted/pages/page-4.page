@@ -1,0 +1,64 @@
+elements:
+    - bounds:
+        - 55.2
+        - -0.1
+        - 849.6
+        - 82.8
+      content:
+        align:
+            - left
+            - middle
+        style: $text3
+        text: '<p style="text-align: center;">TECHNICAL APPROACH</p>'
+        wrap: true
+      elementId: Title 1
+      elementType: text
+    - bounds:
+        - 55.2
+        - 203.1
+        - 724.6
+        - 135.8
+      content:
+        align:
+            - justify
+            - top
+        fontFamily: Arial
+        fontSize: 28
+        text: '<ul><li style="text-align: justify; margin-left: 27px;">Technologies to be used (e.g. programming languages, frameworks, hardware)</li><li style="text-align: justify; margin-left: 27px;">Methodology and process for implementation (Flow Charts/Images/ working prototype)</li></ul>'
+        wrap: true
+      elementId: TextBox 8
+      elementType: text
+    - bounds:
+        - 695.2
+        - 504.1
+        - 209.6
+        - 21.6
+      content:
+        align:
+            - left
+            - middle
+        bold: true
+        color: $lt1
+        fontFamily: TradeGothic
+        fontSize: 12
+        text: '<p style="text-align: right;">4</p>'
+        wrap: true
+      elementId: Slide Number Placeholder 5
+      elementType: text
+    - bounds:
+        - 373.2
+        - 504.1
+        - 237.9
+        - 21.6
+      content:
+        align:
+            - left
+            - middle
+        color: $lt1
+        fontFamily: TradeGothic, Calibri
+        fontSize: 12
+        marginTop: 0
+        text: '<p style="text-align: center; margin-top: 0px;">@SIH Idea submission- Template</p>'
+      elementId: Footer Placeholder 6
+      elementType: text
+pageType: content

@@ -1,0 +1,86 @@
+elements:
+    - bounds:
+        - 695.2
+        - 504.1
+        - 209.6
+        - 21.6
+      content:
+        align:
+            - right
+            - middle
+        style: $text1
+        text: '<p style="text-align: right; line-height: 1; letter-spacing: 0px; margin-left: 0px; margin-right: 0px;">1</p>'
+        wrap: true
+      elementId: Slide Number Placeholder 5
+      elementType: text
+    - bounds:
+        - 373.2
+        - 504.1
+        - 237.9
+        - 21.6
+      content:
+        align:
+            - center
+            - middle
+        style: $text2
+        text: '<p style="text-align: center; line-height: 1; letter-spacing: 0px; margin-top: 0px; margin-left: 0px; margin-right: 0px;">@SIH Idea submission- Template</p>'
+      elementId: Footer Placeholder 6
+      elementType: text
+    - bounds:
+        - 29
+        - 150.8
+        - 926.4
+        - 320.5
+      elementId: Google Shape;100;p3
+      elementType: shape
+      shapeName: rect
+    - bounds:
+        - 116.9
+        - 12
+        - 647.8
+        - 43.7
+      content:
+        align:
+            - center
+            - top
+        bold: true
+        fontFamily: Times New Roman
+        fontSize: 36
+        text: '<p style="text-align: center;">IMPORTANT INSTRUCTIONS</p>'
+        wrap: true
+      elementId: TextBox 3
+      elementType: text
+    - bounds:
+        - 54.6
+        - 96.7
+        - 738.2
+        - 19.7
+      content:
+        align:
+            - justify
+            - top
+        bold: true
+        fontFamily: Arial, Calibri
+        lineHeight: 0.9
+        marginTop: 10
+        text: '<p style="text-align: justify; line-height: 0.9; margin-top: 10px;">Please ensure below pointers are met while submitting the Idea PPT:</p>'
+        wrap: true
+      elementId: TextBox 4
+      elementType: text
+    - bounds:
+        - 54.6
+        - 138.6
+        - 804.3
+        - 313.5
+      content:
+        align:
+            - justify
+            - top
+        bold: true
+        fontFamily: Arial, Calibri
+        lineHeight: 0.9
+        text: '<ol><li style="text-align: justify; line-height: 0.9; margin-top: 0px; margin-left: 40.5px; margin-right: 0px;">Kindly keep the maximum slides limit up to six <span style="color: #C00000;">(6). </span>( Including the title slide) </li><li style="text-align: justify; line-height: 0.9; margin-top: 10px; margin-left: 40.5px; margin-right: 0px;">Try to avoid paragraphs and post your idea in points /diagrams / Infographics /pictures </li><li style="text-align: justify; line-height: 0.9; margin-top: 10px; margin-left: 40.5px; margin-right: 0px;">Keep your explanation precise and easy to understand</li><li style="text-align: justify; line-height: 0.9; margin-top: 10px; margin-left: 40.5px; margin-right: 0px;">Idea should be unique and novel. </li><li style="text-align: justify; line-height: 0.9; margin-top: 10px; margin-left: 40.5px; margin-right: 0px;">You can only use provided template for making the PPT without changing the idea details pointers (mentioned in previous slides).</li><li style="text-align: justify; line-height: 0.9; margin-top: 10px; margin-left: 40.5px; margin-right: 0px;">You need to save the file in PDF and upload the same on portal. No PPT, Word Doc or any other format will be supported.</li></ol><p style="text-align: justify; line-height: 0.9; margin-top: 10px; margin-left: 40.5px; margin-right: 0px;"><span style="font-size: 1px; font-family: Arial, Calibri;"><strong> </strong></span></p><p style="text-align: justify; line-height: 0.9; margin-top: 10px; margin-left: 0px; margin-right: 0px;"><span style="color: #C00000;">Note - You can delete this slide (Important Pointers) when you upload the details of your idea portal.</span></p><p style="text-align: justify; line-height: 30px; margin-top: 5px; margin-left: 72px; margin-right: 0px;"><span style="font-size: 1px; font-family: Arial, Calibri;"><strong> </strong></span></p>'
+        wrap: true
+      elementId: TextBox 8
+      elementType: text
+pageType: content

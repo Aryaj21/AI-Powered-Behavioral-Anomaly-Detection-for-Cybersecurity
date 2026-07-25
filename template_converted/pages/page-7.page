@@ -1,0 +1,62 @@
+elements:
+    - bounds:
+        - 55.2
+        - -0.1
+        - 849.6
+        - 82.8
+      content:
+        align:
+            - left
+            - middle
+        style: $text3
+        text: '<p style="text-align: center;">RESEARCH  AND REFERENCES</p>'
+        wrap: true
+      elementId: Title 1
+      elementType: text
+    - bounds:
+        - 55.2
+        - 223.7
+        - 724.6
+        - 34
+      content:
+        align:
+            - justify
+            - top
+        bold: false
+        fontFamily: Arial
+        fontSize: 28
+        italic: false
+        letterSpacing: 0
+        lineHeight: 1
+        text: '<ul><li style="text-align: justify; line-height: 1; letter-spacing: 0px; margin-left: 27px; margin-right: 0px;">Details / Links of the reference and research work</li></ul>'
+        wrap: true
+      elementId: TextBox 8
+      elementType: text
+    - bounds:
+        - 695.2
+        - 504.1
+        - 209.6
+        - 21.6
+      content:
+        align:
+            - right
+            - middle
+        style: $text1
+        text: '<p style="text-align: right; line-height: 1; letter-spacing: 0px; margin-left: 0px; margin-right: 0px;">7</p>'
+        wrap: true
+      elementId: Slide Number Placeholder 5
+      elementType: text
+    - bounds:
+        - 373.2
+        - 504.1
+        - 237.9
+        - 21.6
+      content:
+        align:
+            - center
+            - middle
+        style: $text2
+        text: '<p style="text-align: center; line-height: 1; letter-spacing: 0px; margin-top: 0px; margin-left: 0px; margin-right: 0px;">@SIH Idea submission- Template</p>'
+      elementId: Footer Placeholder 6
+      elementType: text
+pageType: content
