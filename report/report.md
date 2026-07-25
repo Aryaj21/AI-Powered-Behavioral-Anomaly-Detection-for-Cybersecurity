@@ -109,19 +109,6 @@ Event Bus / HTTP â†’ online_scorer.py (loads models.joblib + SQLiteStateStore) â
 
 ---
 
-## 7. SOC Production Deployment Checklist
-
-- [x] Causal feature computation without future/test leakage.
-- [x] Separation of pure detector scoring from analyst queue policy.
-- [x] Model persistence (`models.joblib`) for offline training and online serving.
-- [x] Calibrated deployment threshold set on training split.
-- [ ] Connect ingestion pipeline to Kafka/Kinesis log stream.
-- [ ] Deploy distributed state store (Redis/DynamoDB) for per-entity rolling window features.
-- [ ] Integrate SOC ticketing API (ServiceNow/Jira) for alert dispatch and feedback capture.
-- [ ] Implement automated retraining pipeline triggered by concept drift thresholds.
-
----
-
 ## 8. Deliverables Checklist
 
 - [x] Synthetic data generator with documented schema and attack taxonomy
