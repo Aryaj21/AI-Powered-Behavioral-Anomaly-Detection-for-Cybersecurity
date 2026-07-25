@@ -80,24 +80,6 @@ python3 report/fill_report.py
 
 The tests cover schema, temporal splits, cold-start history safety, all entity types, test-only alerting, and the analyst budget. Manually verify the dashboard filters, expandable explanations, edge-device queue entries, and that report values match `outputs/metrics.json`.
 
-## GitHub submission checklist
-
-Push source code and documentation:
-
-- `src/`, `tests/`, `docs/`
-- `dashboard/index.html`, `dashboard/build_dashboard.py`
-- `report/`
-- `requirements.txt`, `Dockerfile`, `docker-compose.yml`
-- `.gitignore`, `.dockerignore`, and `README.md`
-
-Do not push:
-
-- `.venv/`, `venv/`, caches, bytecode, or IDE settings;
-- generated CSV/JSON outputs unless you intentionally want to publish a sample run;
-- credentials, API keys, private logs, or real customer data.
-
-The repository ignore files already exclude local environments, generated data, and run artifacts.
-
 ## Troubleshooting
 
 **Dashboard is empty:** run `src/pipeline.py` before `dashboard/build_dashboard.py`, then hard-refresh the browser. `dashboard/index.html` is the zero-install demo; `outputs/dashboard/index.html` is the generated run copy.
