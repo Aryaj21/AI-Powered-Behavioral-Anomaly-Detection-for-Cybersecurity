@@ -12,6 +12,8 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+from online_scorer import OnlineScorer
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALERTS_PATH = os.path.join(ROOT, "outputs", "alerts.json")
 DASHBOARD_DIR = os.path.join(ROOT, "dashboard")
@@ -21,6 +23,7 @@ HOST, PORT, RELEASE_SECONDS = "0.0.0.0", 8000, 1.5
 class Handler(BaseHTTPRequestHandler):
     alerts = []
     started = time.monotonic()
+    scorer = OnlineScorer()
 
     def _send(self, payload, status=200, content_type="application/json"):
         body = payload if isinstance(payload, bytes) else payload.encode("utf-8")
@@ -54,6 +57,18 @@ class Handler(BaseHTTPRequestHandler):
             return
         with open(candidate, "rb") as f:
             self._send(f.read(), content_type="text/html; charset=utf-8")
+
+    def do_POST(self):  # noqa: N802
+        if urlparse(self.path).path != "/api/score":
+            self._send("Not found", 404, "text/plain")
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            event = json.loads(self.rfile.read(length))
+            result = self.scorer.score(event)
+            self._send(json.dumps(result), 200)
+        except (ValueError, KeyError, json.JSONDecodeError) as exc:
+            self._send(json.dumps({"error": str(exc)}), 400)
 
     def log_message(self, fmt, *args):
         print(f"[stream] {self.address_string()} - {fmt % args}")

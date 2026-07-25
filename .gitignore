@@ -1,25 +1,38 @@
+# Virtual environments
 .venv/
 venv/
 env/
+ENV/
+
+# Python cache & test artifacts
 __pycache__/
 *.py[cod]
+*$py.class
 .pytest_cache/
 .mypy_cache/
 .coverage
+htmlcov/
 
-# Generated data and run artifacts; regenerate with the documented commands.
+# Database & model binaries
+*.sqlite
+*.sqlite3
+*.db
+*.joblib
+*.pkl
+
+# Generated data and run artifacts; regenerate with documented commands
 data/*.csv
+data/*.sqlite
 data/entities_meta.json
 outputs/*
 !outputs/.gitkeep
 !outputs/dashboard/
 outputs/dashboard/*
 !outputs/dashboard/.gitkeep
-# Keep dashboard/index.html as a zero-install demo fallback.
 
-# Local/editor/OS files
+# Logs and OS / IDE files
+*.log
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
-*.log

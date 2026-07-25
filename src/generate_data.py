@@ -296,7 +296,11 @@ def inject_legitimate_drift(entities, rows):
         for day in range(16, SIM_DAYS):
             hour = (entity["habitual_hour"] + 4) % 24
             ts = SIM_START_DT + timedelta(days=day, hours=float(hour))
-            rows.append(normal_session(entity, ts))
+            drift_row = normal_session(entity, ts)
+            # Keep the legitimate-shift marker so recovery can be measured;
+            # this remains label=normal and is never treated as an attack.
+            drift_row["anomaly_type"] = "insider_drift"
+            rows.append(drift_row)
 
 
 def inject_test_coverage_cases(entities, rows):
@@ -384,7 +388,7 @@ INJECTORS = {
 }
 
 
-def build_dataset():
+def build_dataset(include_coverage=True):
     entities = make_entities()
     rows = gen_normal_data(entities)
 
@@ -395,7 +399,8 @@ def build_dataset():
     inject_insider_drift(entities, rows)
     inject_legitimate_drift(entities, rows)
     inject_cold_start_entities(entities, rows)
-    inject_test_coverage_cases(entities, rows)
+    if include_coverage:
+        inject_test_coverage_cases(entities, rows)
 
     df = pd.DataFrame(rows).sort_values("timestamp").reset_index(drop=True)
     df["session_id"] = df["session_id"].astype(str)

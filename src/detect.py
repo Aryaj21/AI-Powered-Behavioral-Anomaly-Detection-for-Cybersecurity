@@ -8,18 +8,24 @@ Ensemble detector combining:
 
 final_risk_score = W_ISO * iso + W_BASELINE * baseline + W_SEQUENCE * seq + W_RULES * rules
 
-Alerts = top ALERT_BUDGET fraction of TEST sessions + hard overrides.
+`model_is_alert` is the pure detector output: the top ALERT_BUDGET fraction
+of temporally held-out test sessions by risk. `is_alert` is a separate
+analyst-queue policy (entity caps/diversity) and is never used as the model
+metric.
 """
+import os
+import joblib
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import IsolationForest
 
 from baseline import fit_baseline, score_baseline
 from config import (
-    ALERT_BUDGET, NUMERIC_FEATURES, RULE_THRESHOLDS,
+    ALERT_BUDGET, NUMERIC_FEATURES, OUT_DIR, RULE_THRESHOLDS,
     W_BASELINE, W_ISO, W_RULES, W_SEQUENCE,
 )
 from sequence_model import score_sequences, train_sequence_model
+from alert_queue import calibrate_threshold, select_alerts
 
 
 def rule_score_row(row):
@@ -95,49 +101,24 @@ def run_detection(feat_df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
         W_SEQUENCE * seq_norm + W_RULES * rule_norm
     )
 
-    test_df = df[df["split"] == "test"]
-    n_alerts = max(5, int(len(test_df) * ALERT_BUDGET))
-    ranked = test_df.sort_values("risk_score", ascending=False)
-    # De-duplicate bursty entities: one compromised account generating 30
-    # failed attempts should not consume the entire analyst queue.
-    selected = []
-    entity_counts = {}
-    for idx, row in ranked.iterrows():
-        eid = row["entity_id"]
-        if entity_counts.get(eid, 0) >= 3:
-            continue
-        selected.append(idx)
-        entity_counts[eid] = entity_counts.get(eid, 0) + 1
-        if len(selected) >= n_alerts:
-            break
+    # Deployment threshold is calibrated without looking at test labels or
+    # test scores. Exact top-k is used below only to make the offline analyst
+    # budget deterministic; streaming inference uses this training cutoff.
+    df["calibrated_threshold"] = calibrate_threshold(
+        df.loc[train_mask, "risk_score"], ALERT_BUDGET
+    )
 
-    # Enforce the budget exactly, while avoiding a queue made entirely of one
-    # repeated burst. This is a triage diversity policy, based only on entity
-    # type and evidence strength (never on ground-truth labels).
-    selected_set = set(selected)
-    for etype in sorted(test_df["entity_type"].dropna().unique()):
-        if any(test_df.loc[i, "entity_type"] == etype for i in selected):
-            continue
-        candidates = test_df[(test_df["entity_type"] == etype) & (test_df["rule_score"] >= 2.5)] \
-            .sort_values("risk_score", ascending=False)
-        if len(candidates) == 0:
-            continue
-        removable = [i for i in selected if test_df.loc[i, "entity_type"] != etype]
-        if not removable:
-            continue
-        drop_i = min(removable, key=lambda i: float(test_df.loc[i, "risk_score"]))
-        selected.remove(drop_i)
-        selected.append(candidates.index[0])
-
-    # Explicitly retain edge-device visibility in the review queue. This is a
-    # product requirement for the multi-domain brief, not a ground-truth rule.
-    edge_candidates = test_df[test_df["entity_type"] == "edge_device"] \
-        .sort_values("risk_score", ascending=False)
-    if len(edge_candidates) and not any(test_df.loc[i, "entity_type"] == "edge_device" for i in selected):
-        selected[-1] = edge_candidates.index[0]
-
+    pure_selected, selected = select_alerts(df, ALERT_BUDGET)
     df["is_alert"] = False
+    df["model_is_alert"] = False
+    df.loc[pure_selected, "model_is_alert"] = True
     df.loc[selected, "is_alert"] = True
 
-    models = dict(iso=iso, ocsvm=ocsvm, scaler=scaler, seq_model=seq_model)
+    calibrated_thresh = float(df.loc[train_mask, "calibrated_threshold"].iloc[0])
+    models = dict(
+        iso=iso, ocsvm=ocsvm, scaler=scaler, seq_model=seq_model,
+        iso_bounds=(iso_lo, iso_hi), calibrated_threshold=calibrated_thresh,
+    )
+    os.makedirs(OUT_DIR, exist_ok=True)
+    joblib.dump(models, os.path.join(OUT_DIR, "models.joblib"))
     return df.sort_values("risk_score", ascending=False), models

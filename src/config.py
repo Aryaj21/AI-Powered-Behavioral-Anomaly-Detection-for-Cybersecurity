@@ -9,6 +9,8 @@ SIM_START = "2026-06-01"
 TRAIN_DAYS = 24
 MIN_HISTORY = 5
 TRAILING_WINDOW_DAYS = 14
+# Exponential decay used by the population fallback in online scoring.
+POPULATION_HALFLIFE_DAYS = 14.0
 ALERT_BUDGET = 0.01
 
 SENSITIVE_RESOURCES = {

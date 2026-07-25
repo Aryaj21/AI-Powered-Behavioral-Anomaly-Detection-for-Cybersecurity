@@ -38,11 +38,36 @@ def main():
         "*[pr_auc]*": str(m.get("pr_auc")),
         "*[roc_auc]*": str(m.get("roc_auc")),
         "*[balanced_accuracy_at_budget]*": str(m.get("balanced_accuracy_at_budget")),
+        "*[model_precision_at_budget]*": str(m.get("model_precision_at_budget")),
+        "*[model_recall_at_budget]*": str(m.get("model_recall_at_budget")),
+        "*[model_fpr_at_budget]*": str(m.get("model_fpr_at_budget")),
         "*[incident_recall_at_budget]*": str(m.get("incident_recall_at_budget")),
+        "*[false_positives_per_1000_events]*": str(m.get("false_positives_per_1000_events")),
+        "*[analyst_alerts_per_day]*": str(m.get("analyst_alerts_per_day")),
+        "*[calibrated_threshold]*": str(m.get("calibrated_threshold")),
+        "*[cold_start_false_positive_rate]*": str(m.get("cold_start_false_positive_rate")),
+        "*[drift_recovery_time_hours]*": str(m.get("drift_recovery_time_hours")),
         "*[anomaly_type_classification_accuracy]*": str(m["anomaly_type_classification_accuracy"]),
+        "*[anomaly_type_classification_macro_f1]*": str(m.get("anomaly_type_classification_macro_f1")),
         "*[anomaly_type_classification_coverage]*": str(m.get("anomaly_type_classification_coverage")),
+        "**[anomaly_type_classification_coverage]**": str(m.get("anomaly_type_classification_coverage")),
         "*[cold_start_alerts]*": str(m["cold_start_alerts"]),
     }
+    comparisons = m.get("baseline_comparison", {})
+    for name, prefix in (("isolation_forest_only", "if"), ("rules_only", "rules"), ("ensemble", "ensemble")):
+        row = comparisons.get(name, {})
+        replacements.update({
+            f"*[{prefix}_precision]*": str(row.get("precision")),
+            f"*[{prefix}_recall]*": str(row.get("recall")),
+            f"*[{prefix}_fpr]*": str(row.get("fpr")),
+            f"*[{prefix}_pr_auc]*": str(row.get("pr_auc")),
+            f"*[{prefix}_roc_auc]*": str(row.get("roc_auc")),
+            f"**[{prefix}_precision]**": str(row.get("precision")),
+            f"**[{prefix}_recall]**": str(row.get("recall")),
+            f"**[{prefix}_fpr]**": str(row.get("fpr")),
+            f"**[{prefix}_pr_auc]**": str(row.get("pr_auc")),
+            f"**[{prefix}_roc_auc]**": str(row.get("roc_auc")),
+        })
     for k, v in replacements.items():
         text = text.replace(k, v)
 

@@ -105,6 +105,8 @@ def build_explanations(classified_df: pd.DataFrame, clf) -> pd.DataFrame:
     alerts = df[df["is_alert"]]
     if len(alerts) == 0:
         df["contributing_factors"] = None
+        df["rule_evidence"] = None
+        df["model_evidence"] = None
         df["explanation"] = None
         df["recommended_action"] = None
         return df
@@ -113,6 +115,7 @@ def build_explanations(classified_df: pd.DataFrame, clf) -> pd.DataFrame:
     top_feats = _shap_top_features(clf, X)
 
     explanations, factor_lists, actions = [], [], []
+    rule_evidence, model_evidence = [], []
     for i, (_, row) in enumerate(alerts.iterrows()):
         score_breakdown = (
             f"Risk {row['risk_score']:.2f} = "
@@ -125,17 +128,31 @@ def build_explanations(classified_df: pd.DataFrame, clf) -> pd.DataFrame:
         model_factors = [FEATURE_LABELS.get(f, f) for f, _ in top_feats[i]]
         combined = list(dict.fromkeys(rule_flags + model_factors))[:4]
         factor_lists.append(combined)
+        rule_evidence.append(rule_flags[:2])
+        model_evidence.append(model_factors[:2])
         pred = row.get("predicted_type", "unclassified_anomaly")
         conf = row.get("predicted_type_confidence", None)
         conf_str = f" ({conf:.0%} confidence)" if pd.notna(conf) else ""
         action = RECOMMENDED_ACTIONS.get(pred, RECOMMENDED_ACTIONS["unclassified_anomaly"])
         actions.append(action)
+        # Keep the triage sentence stable and compact; every factor is either
+        # a directly verifiable rule observation or a named model feature.
+        compact_rules = "; ".join(rule_flags[:2]) or "none"
+        compact_model = "; ".join(model_factors[:2]) or "none"
+        # Bound each section so a long rule/action cannot drown out the
+        # evidence in an analyst queue or toast notification.
+        compact_rules = compact_rules[:90]
+        compact_model = compact_model[:90]
+        compact_action = action[:95]
         explanations.append(
-            f"{score_breakdown}. Flagged as likely '{pred}'{conf_str}. "
-            f"Factors: {'; '.join(combined)}. Recommended: {action}"
+            f"{score_breakdown}. Type: '{pred}'{conf_str}. "
+            f"Rules: {compact_rules}. Model: {compact_model}. "
+            f"Action: {compact_action}"
         )
 
     df.loc[alerts.index, "contributing_factors"] = pd.Series(factor_lists, index=alerts.index)
+    df.loc[alerts.index, "rule_evidence"] = pd.Series(rule_evidence, index=alerts.index)
+    df.loc[alerts.index, "model_evidence"] = pd.Series(model_evidence, index=alerts.index)
     df.loc[alerts.index, "explanation"] = pd.Series(explanations, index=alerts.index)
     df.loc[alerts.index, "recommended_action"] = pd.Series(actions, index=alerts.index)
     return df

@@ -36,6 +36,14 @@ def train_classifier(feat_df: pd.DataFrame):
         clf.fit(X, y)
         report = "Not enough labeled diversity for a held-out test split this run."
 
+    # Preserve coverage evidence for the report and fail loudly if a
+    # generation change collapses the classifier to one attack class.
+    report = {
+        "heldout_report": report,
+        "train_class_support": y.value_counts().sort_index().to_dict(),
+        "train_classes": sorted(y.unique().tolist()),
+    }
+
     return clf, report
 
 

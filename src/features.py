@@ -16,7 +16,7 @@ from collections import Counter
 import numpy as np
 import pandas as pd
 
-from config import MIN_HISTORY, TRAILING_WINDOW_DAYS, SENSITIVE_RESOURCES
+from config import MIN_HISTORY, POPULATION_HALFLIFE_DAYS, TRAILING_WINDOW_DAYS, SENSITIVE_RESOURCES
 
 GEO_R_KM = 6371
 
@@ -29,24 +29,15 @@ def haversine_km(lat1, lon1, lat2, lon2):
     return 2 * GEO_R_KM * np.arcsin(np.sqrt(a))
 
 
-def build_population_baselines(df):
-    """Population-level fallback stats per entity_type, for cold-start blending."""
-    pop = {}
-    for etype, g in df.groupby("entity_type"):
-        pop[etype] = dict(
-            mean_hour=g["timestamp"].dt.hour.mean(),
-            std_hour=max(g["timestamp"].dt.hour.std(), 1.0),
-            mean_duration=g["session_duration_sec"].mean(),
-            std_duration=max(g["session_duration_sec"].std(), 1.0),
-        )
-    return pop
-
-
 def build_features(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     df["timestamp"] = pd.to_datetime(df["timestamp"])
     df = df.sort_values("timestamp").reset_index(drop=True)
-    pop = build_population_baselines(df)
+    # Population fallback is maintained online from events already observed.
+    # Do not compute it from the full dataframe: that would leak future/test
+    # behaviour into early rows and inflate cold-start scores.
+    pop = {}
+    default_pop = dict(mean_hour=12.0, std_hour=4.0, mean_duration=300.0, std_duration=120.0)
 
     feats = []
     hist = {}
@@ -60,6 +51,24 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
             failed_auth_ts=[], locations=[],
         ))
 
+        p_hist = pop.setdefault(etype, dict(hours=[], durations=[], weights=[], last_ts=None))
+        # Decay population memory before using it. This is causal and lets a
+        # legitimate population-wide shift become the new normal over time.
+        if p_hist["last_ts"] is not None:
+            age_days = max((ts - p_hist["last_ts"]).total_seconds() / 86400.0, 0.0)
+            decay = 0.5 ** (age_days / POPULATION_HALFLIFE_DAYS)
+            p_hist["weights"] = [w * decay for w in p_hist["weights"]]
+        if p_hist["hours"]:
+            weights = np.asarray(p_hist["weights"])
+            pop_stats = dict(
+                mean_hour=float(np.average(p_hist["hours"], weights=weights)),
+                std_hour=max(float(np.sqrt(np.average((np.asarray(p_hist["hours"]) - np.average(p_hist["hours"], weights=weights)) ** 2, weights=weights))), 1.0),
+                mean_duration=float(np.average(p_hist["durations"], weights=weights)),
+                std_duration=max(float(np.sqrt(np.average((np.asarray(p_hist["durations"]) - np.average(p_hist["durations"], weights=weights)) ** 2, weights=weights))), 1.0),
+            )
+        else:
+            pop_stats = default_pop
+
         n_hist = len(h["sessions"])
         cold_start = n_hist < MIN_HISTORY
 
@@ -68,11 +77,11 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
         if window_hours:
             mean_h, std_h = np.mean(window_hours), max(np.std(window_hours), 1.0)
         else:
-            mean_h, std_h = pop[etype]["mean_hour"], pop[etype]["std_hour"]
+            mean_h, std_h = pop_stats["mean_hour"], pop_stats["std_hour"]
         if cold_start and window_hours:
             blend = n_hist / MIN_HISTORY
-            mean_h = blend * mean_h + (1 - blend) * pop[etype]["mean_hour"]
-            std_h = blend * std_h + (1 - blend) * pop[etype]["std_hour"]
+            mean_h = blend * mean_h + (1 - blend) * pop_stats["mean_hour"]
+            std_h = blend * std_h + (1 - blend) * pop_stats["std_hour"]
         hour_dev = min(abs(ts.hour - mean_h), 24 - abs(ts.hour - mean_h)) / std_h
 
         geo_velocity_kmph = 0.0
@@ -99,7 +108,7 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
         if len(durations) >= 3:
             mu_d, sd_d = np.mean(durations), max(np.std(durations), 1.0)
         else:
-            mu_d, sd_d = pop[etype]["mean_duration"], pop[etype]["std_duration"]
+            mu_d, sd_d = pop_stats["mean_duration"], pop_stats["std_duration"]
         dur_z = (row["session_duration_sec"] - mu_d) / sd_d
 
         ip = row["source_ip"]
@@ -166,6 +175,10 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
         h["recent_commands"] = h.get("recent_commands", []) + [(ts, row.get("command_sequence", ""))]
         if not row["auth_success"]:
             h["failed_auth_ts"].append(ts)
+        p_hist["hours"].append(ts.hour)
+        p_hist["durations"].append(float(row["session_duration_sec"]))
+        p_hist["weights"].append(1.0)
+        p_hist["last_ts"] = ts
 
     return pd.DataFrame(feats)
 

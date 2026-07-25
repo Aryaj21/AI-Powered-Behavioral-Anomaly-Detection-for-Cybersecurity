@@ -32,7 +32,9 @@ def main():
     t0 = time.time()
 
     print("[1/7] Generating synthetic access-log data ...")
-    raw_df = build_dataset()
+    # Benchmark run: exclude demo-only coverage injections so metrics reflect
+    # the documented random attack process rather than hand-shaped test rows.
+    raw_df = build_dataset(include_coverage=False)
     raw_df.to_csv(os.path.join(DATA_DIR, "access_logs.csv"), index=False)
 
     print("[2/7] Building behavioural features (no-leakage, trailing-window baselines) ...")
@@ -60,6 +62,7 @@ def main():
         "session_id", "entity_id", "entity_type", "timestamp", "risk_score",
         "isolation_forest_score", "baseline_score", "sequence_score", "rule_score",
         "predicted_type", "predicted_type_confidence", "contributing_factors",
+        "rule_evidence", "model_evidence",
         "explanation", "recommended_action", "is_cold_start", "baseline_confidence",
         "label", "anomaly_type", "split",
     ]
@@ -82,6 +85,16 @@ def main():
         stream_sim=stream_stats,
         runtime_seconds=round(time.time() - t0, 2),
     ))
+
+    print("[8/8] Filling markdown report ...")
+    try:
+        report_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "report")
+        if report_dir not in sys.path:
+            sys.path.insert(0, report_dir)
+        import fill_report
+        fill_report.main()
+    except Exception as e:
+        print(f"Warning: failed to fill report: {e}")
 
     print("\n==== TEST-SET METRICS ====")
     for k, v in metrics.items():

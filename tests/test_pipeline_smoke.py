@@ -2,6 +2,7 @@ import json
 import os
 import sys
 import unittest
+import tempfile
 
 import pandas as pd
 
@@ -12,6 +13,7 @@ from config import ALERT_BUDGET  # noqa: E402
 from generate_data import build_dataset  # noqa: E402
 from features import build_features  # noqa: E402
 from detect import run_detection  # noqa: E402
+from online_scorer import OnlineScorer, SQLiteStateStore  # noqa: E402
 
 
 class PipelineSmokeTests(unittest.TestCase):
@@ -43,6 +45,53 @@ class PipelineSmokeTests(unittest.TestCase):
             set(self.raw["entity_type"]),
             {"user", "service_account", "edge_device"},
         )
+
+    def test_online_score_updates_state_after_event(self):
+        event = self.raw.iloc[0].to_dict()
+        event.pop("label", None)
+        event.pop("anomaly_type", None)
+        with tempfile.TemporaryDirectory() as tmp:
+            scorer = OnlineScorer(SQLiteStateStore(os.path.join(tmp, "state.sqlite")))
+            result = scorer.score(event)
+            self.assertIn("risk_score", result)
+            self.assertEqual(result["entity_history_length"], 0)
+            self.assertEqual(len(scorer.store.history(event["entity_id"])), 1)
+
+    def test_online_scorer_uses_saved_models(self):
+        event = self.raw.iloc[0].to_dict()
+        event.pop("label", None)
+        event.pop("anomaly_type", None)
+        with tempfile.TemporaryDirectory() as tmp:
+            model_path = os.path.join(tmp, "models.joblib")
+            state_path = os.path.join(tmp, "state.sqlite")
+            # run_detection saves models
+            scored, models = run_detection(self.features)
+            import joblib
+            joblib.dump(models, model_path)
+            scorer = OnlineScorer(SQLiteStateStore(state_path), model_path=model_path)
+            result = scorer.score(event)
+            self.assertIn("risk_score", result)
+            self.assertEqual(result["scoring_mode"], "trained_ensemble")
+
+    def test_eval_metrics_structure(self):
+        from eval import compute_metrics
+        scored, _ = run_detection(self.features)
+        n = len(scored)
+        scored["is_alert"] = False
+        scored["model_is_alert"] = False
+        scored["predicted_type"] = "brute_force"
+        scored["predicted_type_confidence"] = 0.9
+        scored["rule_evidence"] = [["flag"] for _ in range(n)]
+        scored["model_evidence"] = [["shap"] for _ in range(n)]
+        scored["explanation"] = "test explanation"
+        scored["recommended_action"] = "lock account"
+        metrics = compute_metrics(scored)
+        required_keys = {
+            "false_positives_per_1000_events", "cold_start_false_positive_rate",
+            "drift_recovery_time_hours", "incident_recall_at_budget",
+            "anomaly_type_classification_coverage",
+        }
+        self.assertTrue(required_keys.issubset(metrics.keys()))
 
 
 if __name__ == "__main__":

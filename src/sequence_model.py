@@ -11,7 +11,9 @@ try:
     TORCH_AVAILABLE = True
 except ImportError:  # Keep the tabular/rule detector runnable in lean installs.
     torch = None
-    nn = None
+    class _NNFallback:
+        Module = object
+    nn = _NNFallback()
     DataLoader = TensorDataset = None
     TORCH_AVAILABLE = False
 

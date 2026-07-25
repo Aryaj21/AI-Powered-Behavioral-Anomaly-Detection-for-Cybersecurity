@@ -18,6 +18,10 @@ python3 report/fill_report.py            # update report with run metrics
 
 Open `outputs/dashboard/index.html` and read `report/report.md`.
 
+PyTorch is optional because the detector has a safe lean-install fallback. To
+enable the GRU sequence autoencoder, install `requirements-optional.txt` after
+the core requirements.
+
 To exercise the near-real-time polling demo after the pipeline run:
 
 ```bash
@@ -25,7 +29,17 @@ python3 src/stream_server.py
 ```
 
 Open <http://localhost:8000>. The browser polls `/api/alerts` and shows a toast
-as the server releases each scored alert from the replay queue.
+as the server releases each scored alert from the replay queue. For true
+one-event-at-a-time inference, POST a raw access event to `/api/score`; the
+server updates its SQLite state store only after scoring the event.
+
+Benchmark the online path with:
+
+```bash
+python3 src/benchmark_stream.py
+```
+
+This reports throughput, p50/p95 event latency, and maximum queue lag.
 
 ## Docker
 
@@ -52,6 +66,9 @@ The first build may take a few minutes because PyTorch and the scientific Python
 | Temporal behavioural features and baselines | `src/features.py`, `src/baseline.py` |
 | Detection ensemble and risk score | `src/detect.py`, `src/sequence_model.py` |
 | Near-real-time polling API | `src/stream_server.py` (`/api/alerts`, `/api/health`) |
+| Incremental scorer and persistent state | `src/online_scorer.py` (SQLite) |
+| Online load benchmark | `src/benchmark_stream.py` |
+| Streaming architecture and scaling plan | `docs/STREAMING_ARCHITECTURE.md` |
 | Attack-type classifier | `src/classify.py` |
 | Explanations and recommended actions | `src/explain.py` |
 | Analyst dashboard | `dashboard/index.html` and `outputs/dashboard/index.html` |
