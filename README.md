@@ -18,6 +18,15 @@ python3 report/fill_report.py            # update report with run metrics
 
 Open `outputs/dashboard/index.html` and read `report/report.md`.
 
+To exercise the near-real-time polling demo after the pipeline run:
+
+```bash
+python3 src/stream_server.py
+```
+
+Open <http://localhost:8000>. The browser polls `/api/alerts` and shows a toast
+as the server releases each scored alert from the replay queue.
+
 ## Docker
 
 Docker runs the complete workflow and serves the dashboard on port 8000:
@@ -42,6 +51,7 @@ The first build may take a few minutes because PyTorch and the scientific Python
 | Synthetic generator and attack taxonomy | `src/generate_data.py` |
 | Temporal behavioural features and baselines | `src/features.py`, `src/baseline.py` |
 | Detection ensemble and risk score | `src/detect.py`, `src/sequence_model.py` |
+| Near-real-time polling API | `src/stream_server.py` (`/api/alerts`, `/api/health`) |
 | Attack-type classifier | `src/classify.py` |
 | Explanations and recommended actions | `src/explain.py` |
 | Analyst dashboard | `dashboard/index.html` and `outputs/dashboard/index.html` |
